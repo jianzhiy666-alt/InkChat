@@ -5,11 +5,14 @@
 
 ## Demo / 演示
 
-[![InkChat demo: a handwritten question beside a Python code example](docs/assets/demo-poster.jpg)](https://raw.githubusercontent.com/jianzhiy666-alt/InkChat/main/docs/assets/inkchat-demo.mp4)
+![Current InkChat interface with grayscale controls and handwritten marks beside a Python example](docs/assets/current-annotated.webp)
 
-**[Watch or download the 44-second demo](https://raw.githubusercontent.com/jianzhiy666-alt/InkChat/main/docs/assets/inkchat-demo.mp4)** · MP4 · 中文字幕
+*当前 GitHub 版本实拍，使用内置离线示例。 / Captured from the current GitHub build using the offline sample.*
 
-InkChat started with a small annoyance: while reviewing CPS 4150 on an iPad, I had to keep an AI answer and my Goodnotes notebook open side by side. I wanted to write **on the answer itself**. The video opens with an illustrated version of that moment and ends with a real InkChat browser capture and a PDF produced by its print view.
+InkChat started while I was reviewing CPS 4150 on an iPad with an AI answer and my Goodnotes notebook open side by side. I wanted to write **on the answer itself**.
+
+[Watch the 44-second origin video / 看项目起源短片](https://raw.githubusercontent.com/jianzhiy666-alt/InkChat/main/docs/assets/inkchat-demo.mp4) · 中文字幕  
+短片包含早期界面，现版以本页实拍为准。 / The origin video shows an earlier interface; the captures on this page show the current build.
 
 ## Core features / 核心功能
 
@@ -21,9 +24,11 @@ InkChat started with a small annoyance: while reviewing CPS 4150 on an iPad, I h
 | **离线 Python 练习** · Practice without a model | `range(6, 1, -2)` 返回 `[6, 4, 2]`。题目和参考答案由 Python 计算，不依赖模型。 |
 | **浏览器保存与 PDF 导出** · Save and print | 回答和笔迹保存在当前浏览器。用「导出 PDF」把它们一起带进打印窗口。 |
 
-| 手写与高亮 · Live app capture | 导出预览 · PDF excerpt |
-| --- | --- |
-| ![InkChat answer with a blue handwritten question and highlighted output](docs/assets/annotate.png) | ![An exported page preserves the answer and the same handwriting](docs/assets/print-preview.png) |
+### 圈选追问 / Ask about a passage
+
+![A scoped follow-up about range(1, 6) in the current InkChat interface](docs/assets/current-follow-up.webp)
+
+圈住代码就能针对这一行追问。这里展示的是内置离线解答，没有调用外部模型。 / This example uses InkChat's built-in offline response.
 
 <details>
 <summary><strong>查看业务流程图 / View the user workflow</strong></summary>
