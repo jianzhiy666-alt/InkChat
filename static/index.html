@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>InkChat</title>
+<link rel="stylesheet" href="style.css?v=erase1">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="chat.css?v=polish10">
+<link rel="icon" href="icons/ink.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css?v=studio1">
+<link rel="stylesheet" href="compact.css?v=pencil3">
+<link rel="stylesheet" href="review.css?v=night4">
+<link rel="stylesheet" href="vendor/coloris.min.css">
+<link rel="stylesheet" href="dock.css">
+<link rel="stylesheet" href="brush.css?v=gnink3">
+<link rel="stylesheet" href="ink-ui.css?v=gnink3">
+<link rel="stylesheet" href="providers.css">
+<link rel="stylesheet" href="account-ui.css?v=acct4">
+<link rel="stylesheet" href="polish.css?v=polish3">
+<body>
+<div class="app">
+<aside id="side" class="side" aria-label="侧栏">
+  <div class="side-top"><span class="brand">InkChat</span><span class="grow"></span>
+    <button id="side-hide" class="icon-btn" aria-label="收起侧栏" title="收起侧栏"></button></div>
+  <button id="new-chat" class="new-chat" type="button"><span class="i-new"></span>新对话</button>
+  <button id="review-side" class="side-item review-side" type="button"><span>复习中心</span><span id="review-side-count" class="side-meta"></span></button>
+  <label class="search"><span class="i-search"></span><input id="search-q" type="search" placeholder="搜索对话" aria-label="搜索对话内容"></label>
+  <div class="side-sec" id="search-sec" hidden><div class="side-h">搜索结果</div><div id="search-list"></div></div>
+  <div class="side-sec side-sec-sess"><div class="side-h"><span>最近对话</span><span class="grow"></span><span id="store-size" class="side-meta"></span></div><div id="sessions" role="list"></div></div>
+  <div class="side-sec side-sec-toc" id="toc-sec" hidden><div class="side-h">本次提问</div><div id="toc"></div></div>
+  <span class="grow"></span>
+  <div class="side-foot"><button id="load-btn" class="side-item"><span class="i-file"></span>上传课件</button>
+    <div class="state"><span class="dot"></span><span id="status">连接中…</span></div></div>
+  <div class="side-account">
+    <button id="account-btn" class="side-account-btn" type="button" aria-haspopup="dialog" aria-expanded="false" title="本机资料与设置">
+      <span class="account-avatar" id="account-avatar">访</span>
+      <span class="account-copy"><span class="account-name" id="account-name">本机昵称</span><span class="account-sub" id="account-sub">本机昵称 / 设置</span></span>
+      <span class="account-settings-glyph i-gear" aria-hidden="true"></span>
+    </button>
+  </div>
+</aside>
+
+<div id="scrim" class="scrim" hidden></div>
+<section class="main">
+  <header class="top">
+    <button id="side-show" class="icon-btn" aria-label="显示侧栏" title="显示侧栏"></button>
+    <h1>循环与取值范围</h1>
+    <span class="grow"></span>
+    <button id="account-fab" class="account-fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="本机资料与设置" title="本机资料与设置">
+      <span class="account-avatar" id="account-fab-avatar">访</span>
+      <span class="account-fab-copy"><span class="account-fab-name" id="account-fab-name">本机昵称</span><span class="account-fab-sub" id="account-fab-sub">本机昵称 / 设置</span></span>
+      <span class="account-settings-glyph i-gear" aria-hidden="true"></span>
+    </button>
+    <button id="review-open" class="txt-btn" type="button" hidden>待复习</button>
+    <button id="print" class="txt-btn" type="button" aria-label="导出 PDF" title="导出 PDF"><span class="i-down" aria-hidden="true"></span><span>导出 PDF</span></button>
+    <div class="more-wrap"><button id="more" class="icon-btn" aria-label="更多操作" aria-haspopup="true" aria-expanded="false" title="更多操作"></button>
+      <div id="more-menu" class="menu" role="menu" hidden>
+        <button id="backup" class="menu-item" role="menuitem">备份全部对话</button>
+        <button id="restore" class="menu-item" role="menuitem">导入备份</button>
+        <button id="export-md" class="menu-item" role="menuitem">导出为 Markdown</button>
+        <button id="deck-lib" class="menu-item" role="menuitem">课件库</button>
+        <input type="file" id="restore-file" accept="application/json,.json" hidden>
+        <label class="menu-item" for="finger-ink"><input id="finger-ink" type="checkbox" role="menuitemcheckbox"> 手指书写</label>
+        <button id="reset" class="menu-item danger" role="menuitem">清空本机记录</button>
+      </div></div>
+  </header>
+  <nav class="tools" aria-label="书写工具">
+    <span id="dock-grip" role="button" tabindex="0" aria-label="拖动工具栏" title="拖动工具栏（点按切换顶部/右侧）"></span>
+    <button data-mode="read" title="浏览"><span class="i-hand"></span><span>浏览</span></button>
+    <button data-mode="pen" title="批注笔"><span class="i-pen"></span><span>批注</span></button>
+    <button data-mode="mark" title="荧光笔"><span class="i-mark"></span><span>荧光笔</span></button>
+    <button type="button" id="brush-toggle" title="笔色与粗细" aria-label="笔色与粗细"><span class="brush-tool-glyph i-gn-fountain" id="brush-tool-glyph" aria-hidden="true"></span><span class="brush-sample"></span></button>
+    <button type="button" id="ai-menu-toggle" title="AI 笔选项" aria-label="AI 笔选项" aria-haspopup="true" aria-expanded="false" aria-controls="ai-mode-menu"><span class="i-spark"></span><span class="ai-menu-label">AI 笔</span><span class="ai-menu-caret" aria-hidden="true"></span></button>
+    <button data-mode="partial" title="橡皮擦（再点一次打开橡皮选项）"><span class="i-erase"></span><span>橡皮擦</span></button>
+    <button data-mode="erase" title="整笔擦除（再点一次打开橡皮选项）"><span class="i-trash"></span><span>整笔擦除</span></button>
+
+    <span class="tool-sep"></span>
+    <button id="undo" title="撤销"><span class="i-undo"></span><span>撤销</span></button>
+    <button id="redo" title="重做"><span class="i-redo"></span><span>重做</span></button>
+    <button id="tools-fold" class="fold" aria-label="收起工具栏" aria-expanded="true" title="收起工具栏"></button>
+  </nav>
+  <div id="ai-mode-menu" class="ai-mode-menu" role="menu" hidden>
+    <button type="button" role="menuitemradio" data-mode="ai" aria-checked="false" title="AI 笔"><span class="i-spark"></span><span>手写提问</span></button>
+    <button type="button" role="menuitemradio" data-mode="lasso" aria-checked="false" title="圈选"><span class="i-lasso"></span><span>圈选提问</span></button>
+  </div>
+  <main><div id="feed"></div><span id="feed-end" aria-hidden="true"></span></main>
+  <div class="composer">
+    <button id="to-latest" type="button" aria-label="回到最新消息" title="回到最新消息" hidden></button>
+    <div class="home-hero">
+      <span class="home-mark" aria-hidden="true">
+        <svg viewBox="0 0 86 48" aria-hidden="true">
+          <path class="mark-stroke" d="M5 39C12 37 20 30 26 20 30 13 33 10 35 10 38 10 37 15 33 22 29 29 24 35 20 38 27 36 34 35 41 36 46 36.8 50 38 54 37.5 57 37.2 59 38.4 61 39.4 62.2 39.9 63.2 40 64 40" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <h2 class="home-title">今天想学什么？</h2>
+    </div>
+    <button id="load" class="icon-btn" aria-label="上传课件" title="上传课件"></button>
+    <input type="file" id="slides" accept=".pptx" hidden>
+    <button id="img-pick" class="icon-btn" type="button" aria-label="添加图片" title="添加图片（也可直接粘贴）"></button>
+    <input type="file" id="img-file" accept="image/png,image/jpeg,image/webp" hidden>
+    <form id="send">
+      <textarea id="prompt" required rows="1" maxlength="3000" placeholder="问点什么…" aria-label="输入问题"></textarea>
+      <button class="send-btn" type="submit" aria-label="发送" title="发送"></button>
+      <button id="stop" class="stop-btn" type="button" aria-label="停止生成" title="停止生成"></button>
+    </form>
+    <button id="ai-shortcut" class="icon-btn" aria-label="切换 AI 笔" title="AI 笔"></button>
+    <div class="home-hints" hidden>
+      <button class="home-hint" type="button" data-home-tip="请用通俗的方式解释一个概念，并举一个生活里的例子："><i aria-hidden="true"></i>解释概念</button>
+      <button class="home-hint" type="button" data-home-tip="请帮我逐段读懂这段代码，说说每一步在做什么："><i aria-hidden="true"></i>读懂代码</button>
+      <button class="home-hint" type="button" data-home-tip="请根据我刚学的内容出几道随堂练习，先不要给答案："><i aria-hidden="true"></i>随堂练习</button>
+    </div>
+    <div id="img-chip" hidden><img alt="待发送的图片"><button type="button" id="img-drop" aria-label="移除图片" title="移除图片">×</button></div>
+  </div>
+</section>
+</div>
+<p id="tip"></p>
+<div id="aibar" class="ai-bar" hidden><span>停笔 1.8 秒后自动提问</span><span class="grow"></span>
+<button id="ai-erase" type="button" disabled>橡皮擦</button><button id="ai-undo" type="button" disabled><i class="ico ico-undo" aria-hidden="true"></i>撤销</button><button id="ai-cancel" type="button">取消</button><button id="ai-ask" class="primary" type="button" disabled>提问</button></div>
+<dialog id="decks">
+<div class="line"><strong>课件库</strong><span class="grow"></span><button id="decks-close" type="button" aria-label="关闭课件库"><i class="ico ico-x" aria-hidden="true"></i></button></div>
+<p class="deck-tip">切换后，提问按新课件回答，上下文重新开始。</p>
+<div id="deck-list"></div>
+</dialog>
+<dialog id="review-list" aria-labelledby="review-list-title">
+  <div class="review-list-head"><strong id="review-list-title" tabindex="-1" autofocus>复习中心 · 当前会话</strong><span class="grow"></span><button type="button" id="review-close" aria-label="关闭"><i class="ico ico-x" aria-hidden="true"></i></button></div>
+  <div id="review-controls">
+    <div class="review-tabs" role="group" aria-label="复习范围">
+      <button type="button" data-review-scope="current" aria-pressed="true">当前会话</button>
+      <button type="button" data-review-scope="all" aria-pressed="false">全部会话</button>
+    </div>
+    <div class="review-tabs" role="group" aria-label="复习状态">
+      <button type="button" data-review-status="all" aria-pressed="true">全部</button>
+      <button type="button" data-review-status="again" aria-pressed="false">待复习</button>
+      <button type="button" data-review-status="pending" aria-pressed="false">待补充题干</button>
+      <button type="button" data-review-status="known" aria-pressed="false">已掌握</button>
+    </div>
+    <label class="review-search"><span>搜索</span><input id="review-search" type="search" placeholder="题干或会话名" aria-label="搜索题干或会话名"></label>
+  </div>
+  <div id="review-items"></div>
+</dialog>
+<dialog id="popup" aria-labelledby="popup-title">
+<div class="line popup-head"><i class="ico ico-sparkles" aria-hidden="true"></i><strong id="popup-title" tabindex="-1" autofocus>局部提问</strong><button type="button" id="recall" hidden>遮住解答</button><span class="grow"></span><button id="copy-local" type="button" hidden aria-label="复制回答" title="复制回答"><i class="ico" aria-hidden="true"></i></button><button id="close" type="button" aria-label="关闭"><i class="ico ico-x" aria-hidden="true"></i></button></div>
+<blockquote id="quote"></blockquote>
+<div id="prompt-row" hidden><span id="prompt-value"></span><button type="button" id="prompt-edit">编辑题干</button>
+<form id="prompt-form" hidden><label for="prompt-input">题干</label><input id="prompt-input" type="text" autocomplete="off"><button type="submit" id="prompt-save">保存</button><button type="button" id="prompt-cancel">取消</button></form></div>
+<div id="compose"><label hidden>手写问题，或直接解释选段</label>
+<svg id="pad" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="pad-hint" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg><span>在这里手写提问</span></div>
+<div class="line"><button id="clear" type="button" hidden aria-label="清空手写" title="清空手写"><i class="ico" aria-hidden="true"></i></button><input id="question" maxlength="500" placeholder="键入问题…" aria-label="打字提问"><button id="ask" class="primary" type="button">直接解释</button></div></div>
+<div id="practice" hidden><svg id="practice-pad" xmlns="http://www.w3.org/2000/svg" aria-label="默写草稿"></svg><div class="practice-tip" aria-hidden="true">写下你的答案</div><div class="line"><button type="button" id="practice-clear">重写</button><button type="button" id="practice-end">退出自测</button><button type="button" id="practice-reveal" class="primary">揭晓解答</button></div>
+<div id="range-variant" hidden><div class="range-head"><label for="range-kind">Python range 变式</label><select id="range-kind"><option value="auto">混合题型</option><option value="last">最后输出</option><option value="count">循环次数</option><option value="sequence">完整序列</option></select><button type="button" id="range-next">换一道练练</button></div><p id="range-question" hidden></p><button type="button" id="range-reveal" hidden>揭晓变式答案</button><p id="range-answer" hidden></p></div></div>
+<div id="result" role="status" aria-live="polite"></div>
+<div id="review-add-row" hidden><button type="button" id="review-add">加入复习</button><span id="review-add-hint"></span></div>
+<div id="self-grade" hidden><p>这次答对了吗？</p><button type="button" id="grade-again">再练一次</button><button type="button" id="grade-known">已掌握</button><button type="button" id="grade-undo" hidden>撤销</button></div>
+<p id="error" role="alert"></p>
+<div id="popup-follow" hidden></div></dialog>
+<div id="snack" role="status" hidden></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/interact.min.js"></script>
+<script src="vendor/coloris.min.js"></script>
+<script type="module" src="main.js?v=polish3"></script>
+<script type="module" src="shell.js?v=polish1"></script>
+<script type="module" src="dock.js"></script></body></html>

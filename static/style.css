@@ -1,0 +1,27 @@
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#20312e;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans CJK SC",sans-serif}
+header,footer{z-index:5;background:#fffffff7;border-bottom:1px solid #dfe5df}header{position:sticky;top:0;padding:12px 0 9px}
+.line,main{width:min(94%,760px);margin:auto}.line{display:flex;gap:8px;align-items:center}strong{font-size:20px;letter-spacing:-.6px}i{background:#126459;color:white;padding:3px 7px;border-radius:9px;font-style:normal}
+small,.label,label,#tip{font-size:13px;color:#60746b}.grow{flex:1}button,input{color:inherit;border:1px solid #dae1dc;border-radius:9px;background:white;font:inherit;font-size:14px;padding:8px 13px;white-space:nowrap;cursor:pointer}button:hover{background:#edf4ef}button.active,.primary,.primary:hover{color:white;border-color:#126459;background:#126459}button:disabled{opacity:.5}
+nav{padding-top:11px;overflow:auto}nav button{border:0;padding:8px 12px}nav b{border-left:1px solid #dfe5df;height:22px}button[data-mode=ai]{color:#7142bf;background:#f1ebff}button.active[data-mode=ai]{background:#724ac5;color:white}
+main{padding:34px 0 120px}.label{letter-spacing:2px;font-weight:bold;color:#126459}h1{font-size:29px;margin:4px 0}#tip{margin:5px 0 25px;min-height:24px}
+.user{width:fit-content;max-width:92%;margin:18px 0 18px auto;background:#e0ece5;border-radius:17px 17px 3px 17px;padding:11px 18px}
+article{position:relative;border-radius:18px;background:white;border:1px solid #e1e6e2;overflow:hidden;margin:15px 0 25px}
+.sheet{position:relative;transform-origin:0 0;width:756px}.sheet>.text{padding:22px 32px 40px;overflow-wrap:anywhere;line-height:1.85}
+.sheet>.text:before{content:'✦   INKCHAT';font-size:12px;font-weight:700;color:#177560;letter-spacing:1.4px}
+h2,h3{font-size:21px;margin:12px 0}p{margin:12px 0}pre{background:#f0f4f6;border-radius:12px;padding:17px 21px;white-space:pre-wrap;overflow-wrap:anywhere}code{font:16px/1.7 ui-monospace,Menlo,monospace;color:#255473}
+svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none;user-select:none;-webkit-user-select:none}
+svg.on{pointer-events:auto;cursor:crosshair}
+/* 局部橡皮覆盖层：仅橡皮模式接管指针；隐藏 pen.js 的临时笔画（不画白线，不遮底层文字），圆环自绘。 */
+svg.part.on{cursor:none}svg.part>path{display:none}.notes{padding:0 25px}.notes details{margin-bottom:15px;background:#f7f3ff;padding:10px 14px;border-radius:10px;font-size:14px;overflow-wrap:anywhere}.notes summary{color:#603eb6;cursor:pointer}
+footer{position:fixed;bottom:0;width:100%;padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid #dfe5df}input{min-width:0;flex:1;cursor:text;font-size:16px}
+dialog{border:1px solid #d8d6ed;color:inherit;border-radius:20px;box-shadow:0 15px 70px #18284433;padding:22px;width:min(424px,96vw);max-height:86dvh;overflow:auto}dialog::backdrop{background:#19233925}dialog .line{width:100%}blockquote{border-left:3px solid #9164de;padding:8px 14px;margin:14px 0;background:#f6f3fc;max-height:96px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#pad{position:relative;inset:auto;display:block;touch-action:none;pointer-events:auto;width:100%;height:112px;background:white;border-radius:10px;outline:1px dashed #a0ada8;margin:12px 0}#ask{width:100%;margin-top:12px}#result,.notes p{white-space:pre-wrap}#error{color:#9b351d;font-size:13px}#snack{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#183731;color:white;padding:10px 18px;border-radius:10px;z-index:9;max-width:92%}
+/* AI 笔：原 footer 只隐藏不挪位（fixed，布局不变），底部换成紧凑浮动工具条；打印隐藏。 */
+body.ai-mode>footer{visibility:hidden;pointer-events:none}
+#aibar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;width:min(94%,760px);padding:8px 12px;border:1px solid #d8d0ee;border-radius:14px;background:#fffffff7;box-shadow:0 6px 24px #18284422}
+#aibar[hidden]{display:none}#aibar span{font-size:13px;font-weight:600;color:#603eb6}#aibar .grow{flex:1}#aibar button{padding:6px 11px;font-size:13px}
+@page{size:A4;margin:13mm}
+@media print{body{background:white}header,footer,#aibar,dialog,#tip,#snack,svg.lasso,svg.live,svg.part{display:none!important}main{width:100%;padding:0}article{break-inside:avoid;border:0;overflow:visible}.wrap{height:auto!important}.sheet{transform:none!important;zoom:.9}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* iPad 竖向（≤834px）：工具栏收紧一点即可完整排下，不改其余 UI。 */
+@media (max-width:834px){.line{gap:6px}nav{padding-top:9px}nav button{padding:8px 10px;font-size:13px}header .line>button{padding:7px 10px;font-size:13px}}
+

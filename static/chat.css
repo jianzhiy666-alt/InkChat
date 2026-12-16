@@ -1,0 +1,752 @@
+/* ───── InkChat · ChatGPT 网页端风格外壳 ─────
+   只改外壳（侧栏 / 顶栏 / 消息气泡 / 操作条 / 输入框）。回答正文 .text 的字号、行高、
+   内边距与 .sheet 756px 宽度一律不动 —— 手写坐标与打印都依赖它们。 */
+:root{
+  --ink:#0d0d0d;--ink-2:#5d5d5d;--ink-3:#8f8f8f;
+  --line:#e5e5e5;--line-2:#ececec;--bg:#fff;--side:#f9f9f9;
+  --hover:#f0f0f0;--active:#e8e8e8;
+  --brand:#0d0d0d;--brand-2:#000;--ai:#0d0d0d;--ai-2:#000;--ai-bg:#f0f0f0;
+  --r:12px;--shadow:0 8px 30px rgba(0,0,0,.12);
+  --side-w:260px;
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased}
+strong{font-size:inherit;letter-spacing:0}
+i{background:none;color:inherit;padding:0;border-radius:0;font-style:normal}
+small,.label,label,#tip{color:var(--ink-3)}
+.grow{flex:1}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.side-item:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
+input,textarea{color:inherit;font:inherit}
+
+/* 旧壳隐藏 */
+body>.app~header,body>.app~footer.legacy-foot,body>.app~.label{display:none}
+#tip{display:none!important}
+main{width:auto;margin:0;padding:0}
+
+/* 布局 */
+.app{display:flex;min-height:100dvh;align-items:stretch}
+.side{position:sticky;top:0;height:100dvh;width:var(--side-w);flex:0 0 var(--side-w);
+  display:flex;flex-direction:column;background:var(--side);border-right:0;
+  padding:8px 10px 10px;gap:2px;z-index:7}
+body.side-off .side{display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:6}
+.scrim[hidden]{display:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100dvh;position:relative}
+
+/* ── 侧栏 ── */
+.side-top{display:flex;align-items:center;gap:4px;padding:4px 2px 8px}
+.brand{font-size:18px;font-weight:600;letter-spacing:-.3px;padding-left:6px}
+.side-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;letter-spacing:0;
+  color:var(--ink-3);padding:8px 10px 4px}
+.search{display:flex;align-items:center;gap:8px;background:transparent;border:0;
+  border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink-2);margin-top:2px}
+.search:hover,.search:focus-within{background:var(--hover)}
+.search input{border:0;background:none;outline:2px solid transparent;outline-offset:2px;flex:1;min-width:0;font-size:14px;padding:0}
+.search input::placeholder{color:var(--ink-2)}
+.side-sec{display:flex;flex-direction:column;min-height:0}
+.side-sec[hidden]{display:none}
+#toc,#search-list{overflow:auto;display:flex;flex-direction:column;gap:1px;max-height:44dvh}
+.side-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;
+  border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink);line-height:1.4;white-space:nowrap}
+.side-item:hover{background:var(--hover)}
+.side-item.on{background:var(--active);font-weight:600}
+.side-item.cur{color:var(--ink);font-weight:600}
+.side-item .n{flex:0 0 16px;text-align:right;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.side-item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-foot{border-top:0;padding-top:6px;display:flex;flex-direction:column;gap:2px}
+.state{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);padding:6px 10px}
+.dot{width:7px;height:7px;border-radius:50%;background:#c2c2c2;flex:0 0 7px}
+.state.on .dot{background:#19a37a}.state.off .dot{background:#d0872b}.state.bad .dot{background:#d2543d}
+#store-size{display:none}
+.side-meta{font-size:11px;font-weight:400;letter-spacing:0;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.new-chat{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;border:0;
+  background:transparent;border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink)}
+.new-chat:hover{background:var(--hover)}
+.new-chat .i-plus{width:15px;height:15px;flex:0 0 15px;-webkit-mask:url("icons/plus.svg") center/contain no-repeat;
+  mask:url("icons/plus.svg") center/contain no-repeat;background:currentColor}
+#sessions{overflow:auto;display:flex;flex-direction:column;gap:1px;max-height:30dvh}
+.sess{display:flex;align-items:center;gap:0;border-radius:10px}
+.sess:hover{background:var(--hover)}
+.sess.on{background:var(--active)}
+.sess-item{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 10px;border-radius:10px;
+  font-size:14px;color:var(--ink);line-height:1.35}
+.sess.on .sess-item{font-weight:600}
+.sess-item .t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess-item .s{display:none}
+.sess-tools{display:flex;gap:0;padding-right:4px;opacity:0;transition:opacity .12s}
+.sess:hover .sess-tools,.sess:focus-within .sess-tools,.sess.on .sess-tools{opacity:1}
+.sess-tools button{width:28px;height:28px;border:0;background:none;border-radius:8px;padding:0;
+  color:var(--ink-3);font-size:13px;line-height:1}
+.sess-tools button:hover{background:#dcdcdc;color:var(--ink)}
+.sess-tools .del:hover{color:#b42318}
+@media (hover:none){.sess-tools{opacity:1}}
+
+/* ── 顶栏 ── */
+.top{position:sticky;top:0;display:flex;align-items:center;gap:4px;min-height:52px;padding:8px 10px 8px 12px;
+  background:rgba(255,255,255,.88);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid transparent;z-index:5}
+.top h1{font-size:15px;font-weight:600;margin:0;padding:0 4px;max-width:46vw;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
+  padding:0;border:0;border-radius:10px;background:none;color:var(--ink);flex:0 0 auto}
+.icon-btn:hover{background:var(--hover)}
+.txt-btn{display:inline-flex;align-items:center;justify-content:center;gap:0;background:none;border:0;
+  color:var(--ink);border-radius:10px;width:36px;height:36px;padding:0;font-size:0}
+.txt-btn:hover{background:var(--hover)}
+.txt-btn span:last-child{display:none}
+.more-wrap{position:relative}
+.menu{position:absolute;right:0;top:42px;min-width:212px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:9;display:flex;flex-direction:column;gap:1px}
+.menu[hidden]{display:none}
+.menu-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;
+  border-radius:10px;padding:9px 12px;font-size:14px;color:var(--ink);white-space:nowrap}
+.menu-item:hover{background:var(--hover)}
+.menu-item.danger{color:#b42318}
+.menu-item input{margin:0;flex:0 0 auto;accent-color:#0d0d0d}
+
+/* ── 内容区（不改 .sheet 756 / .text 坐标） ── */
+#feed{width:100%;max-width:788px;margin:0 auto;padding:16px 16px 190px;align-self:center}
+#feed .user{width:fit-content;max-width:70%;margin:16px 0 6px auto;background:#f4f4f4;color:var(--ink);
+  border-radius:22px;padding:10px 18px;font-size:16px;line-height:1.55}
+#feed>.user{margin-bottom:6px;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+#feed .user.pending{opacity:.62}
+#feed .user.deck{background:#f4f4f4;color:var(--ink);border-radius:22px}
+#feed .user img.att{display:block;max-width:min(260px,62vw);max-height:260px;border-radius:12px;margin:0 0 8px auto}
+#feed article{position:relative;border:0;border-radius:0;background:transparent;overflow:visible;
+  margin:2px 0 16px;padding:0}
+#feed article .wrap{overflow:visible}
+#feed .sheet{position:relative;width:756px;transform-origin:0 0}
+#feed .sheet>.text{position:relative;color:var(--ink);background:transparent}
+#feed .sheet>.text:before{content:'\200b';display:block;visibility:hidden;height:12px;font-size:12px;line-height:12px;
+  letter-spacing:0;font-weight:400;pointer-events:none}
+#feed pre{position:relative;border:0;background:#f7f7f8}
+#feed code{color:inherit}
+#feed .notes{padding:0 32px 8px}
+#feed .notes details{margin-bottom:14px;background:#fafafa;border:1px solid var(--line);padding:10px 14px;
+  border-radius:14px;overflow-wrap:anywhere}
+#feed .notes summary{color:var(--ink);cursor:pointer;font-weight:600}
+#feed .notes p{white-space:pre-wrap}
+#feed .text a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+#feed .text hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#feed .text table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+#feed .text th,#feed .text td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+#feed .text th{background:#f7f7f8;font-weight:600}
+
+/* 回答操作条：复制、重新生成、删除这一轮 */
+#feed .act-row{display:flex;flex-wrap:wrap;gap:0;padding:0 4px 4px}
+#feed .act-row .act{font:inherit;font-size:12.5px;line-height:1;min-height:30px;padding:7px 9px;border:0;
+  border-radius:9px;background:none;color:var(--ink-3);cursor:pointer}
+#feed .act-row .act:hover{background:var(--hover);color:var(--ink)}
+#feed .act-row .act:active{background:var(--active)}
+#feed .act-row .act.danger{color:var(--ink-3)}
+#feed .act-row .act.danger:hover{background:#fdeceb;color:#b42318}
+#feed .act-row .act.copied{color:var(--ink)}
+
+/* 学习快捷指令：刚传完课件、还没发问时的三个可点提示 */
+#suggests{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px 14px}
+#suggests .sugg{font:inherit;font-size:14px;min-height:36px;padding:8px 16px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+#suggests .sugg:hover{background:#f7f7f7}
+#suggests .sugg:active{background:var(--active)}
+
+/* 失败卡片 */
+#feed .msg-fail{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 4px 14px;padding:10px 14px;
+  border:1px solid #f0d4ce;border-radius:14px;background:#fef7f6;color:#b42318;font-size:13.5px}
+#feed .msg-fail p{margin:0}
+#feed .msg-fail .act{font:inherit;font-size:12.5px;min-height:30px;padding:6px 12px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+#feed .msg-fail .act:hover{background:var(--hover)}
+
+/* 等待 / 错误 / 停止 */
+#feed .waiting{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:15px;padding:6px 0;margin:12px 0}
+#feed .waiting .dots{display:inline-flex;gap:4px}
+#feed .waiting .dots i{width:6px;height:6px;border-radius:50%;background:#c2c2c2;animation:pulse .9s ease-in-out infinite}
+#feed .waiting .dots i:nth-child(2){animation-delay:.15s}
+#feed .waiting .dots i:nth-child(3){animation-delay:.3s}
+#feed .err{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#b42318;
+  background:#fef7f6;border:1px solid #f0d4ce;border-radius:14px;padding:10px 14px;margin:12px 4px}
+#feed .err button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:6px 12px;font-size:13px}
+#feed .err button:hover{background:var(--hover)}
+#feed .stream-wait{color:var(--ink-3);font-size:15px;margin:0;padding:2px 0}
+#feed .stopped{margin:6px 4px 0;font-size:12.5px;color:var(--ink-3)}
+#feed .err-restart{margin:6px 4px 0;font-size:13px;color:#b42318}
+@keyframes pulse{50%{opacity:.35}}
+
+/* 页码核对 */
+#feed .cites{margin:0 4px 12px;border:1px solid var(--line);border-radius:14px;background:#fafafa;
+  padding:8px 14px;font-size:13px;color:var(--ink-2)}
+#feed .cites summary{cursor:pointer;font-weight:600;color:var(--ink)}
+#feed .cites ol{margin:6px 0 0;padding-left:18px}
+#feed .cites li{margin:4px 0;line-height:1.5}
+#feed .cites .src{display:block;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#feed .cites .warn{color:#b42318}
+#feed .cites .warn .src{color:#b42318}
+
+/* 空白会话：居中一句提示（ChatGPT 首页那种大开头的轻量替代） */
+#feed:empty::before{content:'今天想学点什么？';display:block;text-align:center;font-size:26px;font-weight:600;
+  letter-spacing:-.2px;color:var(--ink);padding:20vh 12px 0}
+@media (max-width:834px){#feed:empty::before{font-size:22px;padding-top:22vh}}
+
+/* ── 图标 ── */
+svg:not(.ink):not(.lasso):not(.live):not(.part):not(#pad){position:static;pointer-events:auto}
+[class^="i-"],[class*=" i-"]{display:inline-block;width:18px;height:18px;background:currentColor;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain;flex:0 0 auto}
+.i-panel{-webkit-mask-image:url("icons/panel-left.svg");mask-image:url("icons/panel-left.svg")}
+.i-pen{-webkit-mask-image:url("icons/pen-line.svg");mask-image:url("icons/pen-line.svg")}
+.i-mark{-webkit-mask-image:url("icons/highlighter.svg");mask-image:url("icons/highlighter.svg")}
+.i-erase{-webkit-mask-image:url("icons/eraser.svg");mask-image:url("icons/eraser.svg")}
+.i-spark{-webkit-mask-image:url("icons/sparkles.svg");mask-image:url("icons/sparkles.svg")}
+.i-down{-webkit-mask-image:url("icons/file-down.svg");mask-image:url("icons/file-down.svg")}
+.i-undo{-webkit-mask-image:url("icons/undo-2.svg");mask-image:url("icons/undo-2.svg")}
+.i-redo{-webkit-mask-image:url("icons/redo-2.svg");mask-image:url("icons/redo-2.svg")}
+.i-up{-webkit-mask-image:url("icons/arrow-up.svg");mask-image:url("icons/arrow-up.svg")}
+.i-plus{-webkit-mask-image:url("icons/plus.svg");mask-image:url("icons/plus.svg")}
+.i-hand{-webkit-mask-image:url("icons/hand.svg");mask-image:url("icons/hand.svg")}
+.i-more{-webkit-mask-image:url("icons/ellipsis.svg");mask-image:url("icons/ellipsis.svg")}
+.i-x{-webkit-mask-image:url("icons/x.svg");mask-image:url("icons/x.svg")}
+.i-lasso{-webkit-mask-image:url("icons/lasso.svg");mask-image:url("icons/lasso.svg")}
+.i-copy{-webkit-mask-image:url("icons/copy.svg");mask-image:url("icons/copy.svg")}
+.i-check{-webkit-mask-image:url("icons/check.svg");mask-image:url("icons/check.svg")}
+.i-chevr{-webkit-mask-image:url("icons/chevron-down.svg");mask-image:url("icons/chevron-down.svg")}
+.i-file{-webkit-mask-image:url("icons/file-text.svg");mask-image:url("icons/file-text.svg")}
+.i-msg{-webkit-mask-image:url("icons/message-square.svg");mask-image:url("icons/message-square.svg")}
+.i-search{-webkit-mask-image:url("icons/search.svg");mask-image:url("icons/search.svg")}
+.i-trash{-webkit-mask-image:url("icons/trash-2.svg");mask-image:url("icons/trash-2.svg")}
+#side-hide::before,#side-show::before,#more::before,#load::before,#ai-shortcut::before,
+#tools-fold::before,.send-btn::before{content:'';display:block;width:19px;height:19px;background:currentColor;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain}
+#side-hide::before,#side-show::before{-webkit-mask-image:url("icons/panel-left.svg");mask-image:url("icons/panel-left.svg")}
+#more::before{-webkit-mask-image:url("icons/ellipsis.svg");mask-image:url("icons/ellipsis.svg")}
+#load::before{-webkit-mask-image:url("icons/plus.svg");mask-image:url("icons/plus.svg")}
+#ai-shortcut::before{-webkit-mask-image:url("icons/sparkles.svg");mask-image:url("icons/sparkles.svg")}
+#tools-fold::before{-webkit-mask-image:url("icons/chevron-down.svg");mask-image:url("icons/chevron-down.svg")}
+.send-btn::before{-webkit-mask-image:url("icons/arrow-up.svg");mask-image:url("icons/arrow-up.svg")}
+
+/* ── 代码块复制按钮 ── */
+.code-copy{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;padding:0;border:0;border-radius:9px;background:rgba(0,0,0,.04);
+  color:var(--ink-2);font-size:0;line-height:1}
+.code-copy:hover{background:rgba(0,0,0,.09);color:var(--ink)}
+.code-copy.done{color:var(--ink)}
+.code-copy::before{content:'';display:block;width:16px;height:16px;background:currentColor;
+  -webkit-mask:url("icons/copy.svg") center/contain no-repeat;mask:url("icons/copy.svg") center/contain no-repeat}
+.code-copy.done::before{-webkit-mask:url("icons/check.svg") center/contain no-repeat;mask:url("icons/check.svg") center/contain no-repeat}
+
+/* ── 书写工具条：收纳成顶端一条小图标胶囊（功能不变） ── */
+.tools{position:sticky;top:52px;z-index:4;display:flex;align-items:center;gap:0;padding:4px 5px;margin:6px auto 0;
+  background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);max-width:calc(100vw - 24px);overflow:hidden}
+.tools button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:36px;height:36px;
+  border:0;background:none;border-radius:999px;padding:0;font-size:13.5px;color:var(--ink-2);
+  white-space:nowrap;flex:0 0 auto}
+.tools button:hover{background:var(--hover);color:var(--ink)}
+.tools button.active{background:var(--active);color:var(--ink)}
+.tools button[data-mode="ai"]{color:var(--ink-2)}
+.tools button[data-mode="ai"].active{background:var(--ink);color:#fff}
+.tools button span:not(.fold):not([class^="i-"]):not([class*=" i-"]){display:none}
+.tool-sep{width:1px;height:18px;background:var(--line);margin:0 4px;flex:0 0 1px}
+#tools-fold{margin-left:0;width:36px;height:36px;padding:0;justify-content:center}
+#tools-fold::before{transition:transform .18s ease;width:16px;height:16px}
+body.tools-folded .tools button:not(#tools-fold),body.tools-folded .tool-sep{display:none}
+body.tools-folded .tools{width:46px;justify-content:center;overflow:visible}
+body.tools-folded #tools-fold::before{transform:rotate(-90deg)}
+
+/* ── composer：上行输入、下行按钮（ChatGPT 同款圆角框） ── */
+.composer{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  z-index:8;width:min(768px,calc(100% - 24px));display:grid;grid-template-columns:auto auto auto 1fr auto;
+  align-items:center;column-gap:2px;row-gap:2px;padding:8px 10px 8px;background:#fff;
+  border:1px solid var(--line);border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.composer:focus-within{border-color:#d4d4d4;box-shadow:0 4px 18px rgba(0,0,0,.10)}
+.composer form#send{display:contents}
+.composer #prompt{grid-column:1/-1;grid-row:1;width:100%;min-width:0;border:0;background:none;outline:2px solid transparent;outline-offset:2px;
+  resize:none;display:block;font-size:16px;line-height:1.6;padding:8px 6px 2px;max-height:34dvh;min-height:30px;color:var(--ink)}
+.composer #prompt::placeholder{color:var(--ink-3)}
+.composer #load{grid-column:1;grid-row:2;width:36px;height:36px;border-radius:50%;color:var(--ink)}
+.composer #img-pick{grid-column:2;grid-row:2;width:36px;height:36px;border-radius:50%;color:var(--ink)}
+.composer #img-pick::before{content:'';display:block;width:19px;height:19px;background:currentColor;
+  -webkit-mask:url("icons/image.svg") center/contain no-repeat;mask:url("icons/image.svg") center/contain no-repeat}
+.composer #ai-shortcut{grid-column:3;grid-row:2;width:36px;height:36px;border-radius:50%;color:var(--ink-2)}
+.composer #ai-shortcut.active{background:var(--ink);color:#fff}
+.composer .send-btn{grid-column:5;grid-row:2;justify-self:end;width:36px;height:36px;border:0;border-radius:50%;
+  background:#0d0d0d;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  font-size:0;padding:0;transition:background .15s,opacity .15s}
+.composer .send-btn:hover{background:#000}
+.composer .send-btn[disabled]{background:#d7d7d7;color:#fff;opacity:1;cursor:default}
+.composer .send-btn.busy::before{animation:pulse .9s ease-in-out infinite}
+.composer .stop-btn{grid-column:5;grid-row:2;justify-self:end;display:none;width:36px;height:36px;border:0;
+  border-radius:50%;background:#0d0d0d;color:#fff;align-items:center;justify-content:center;flex:0 0 auto;padding:0}
+.composer .stop-btn::before{content:'';display:block;width:11px;height:11px;border-radius:2px;background:currentColor}
+.composer .stop-btn:hover{background:#000}
+body.streaming #send .send-btn{display:none}
+body.streaming .composer .stop-btn{display:inline-flex}
+body.ai-mode .composer{display:none}
+#img-chip{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;align-items:flex-start;gap:6px;
+  padding:6px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.10)}
+#img-chip[hidden]{display:none}
+#img-chip img{display:block;max-width:160px;max-height:120px;border-radius:10px}
+#img-chip #img-drop{width:24px;height:24px;border:0;border-radius:50%;background:var(--hover);color:var(--ink-2);
+  font-size:15px;line-height:1;cursor:pointer}
+
+/* ── AI 模式条 ── */
+#aibar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  z-index:9;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:min(768px,calc(100% - 24px));
+  padding:8px 12px;border:1px solid var(--line);border-radius:22px;background:#fff;
+  box-shadow:0 4px 18px rgba(0,0,0,.10)}
+#aibar[hidden]{display:none}
+#aibar span{font-size:13px;font-weight:600;color:var(--ink-2)}
+#aibar .grow{flex:1;min-width:8px}
+#aibar button{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;background:#fff;
+  color:var(--ink);min-width:0;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+#aibar button:hover{background:var(--hover)}
+#aibar button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+#aibar button:disabled{opacity:.42}
+.ai-panel{flex:1 1 100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.ai-row{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 100%}
+.ai-row select,.ai-row input{min-width:0;max-width:100%;border:1px solid var(--line);border-radius:10px;
+  padding:6px 9px;font-size:13px;background:#fff;color:var(--ink)}
+.ai-row label{font-size:13px;color:var(--ink-2);white-space:nowrap}
+#ai-source{flex:1}
+/* ai-bar.js 注入的配色覆盖（其 <style> 后加载） */
+body #aibar .ai-panel{color:var(--ink-2)}
+body #aibar .ai-dot{background:#0d0d0d}
+body #aibar .ai-dot.warn{background:#c8892a}
+body #aibar .ai-dot.off{background:#c2c2c2}
+body #aibar .ai-time{color:var(--ink)}
+body #aibar .ai-state{color:var(--ink-2)}
+body #aibar #ai-pause{border-color:var(--line);color:var(--ink);background:#fff}
+body #aibar #ai-pause:hover{background:var(--hover)}
+body #aibar #ai-pause[aria-pressed="true"]{background:#0d0d0d;border-color:#0d0d0d;color:#fff}
+body #aibar #ai-source{border-color:var(--line);color:var(--ink);background:#fff}
+body #aibar .ai-tag{border-color:var(--line);color:var(--ink-2);background:#fafafa}
+@media (max-width:560px){
+  .ai-row{flex-wrap:wrap}
+  .ai-row select,.ai-row input{flex:1 1 100%;width:100%}
+  .ai-panel{gap:8px}
+}
+
+/* ── 弹窗与提示 ── */
+dialog{border:1px solid var(--line);color:var(--ink);border-radius:20px;box-shadow:0 20px 70px rgba(0,0,0,.22);
+  padding:20px;width:min(424px,96vw);max-height:86dvh;overflow:auto;background:#fff}
+dialog::backdrop{background:rgba(0,0,0,.36)}
+dialog .line{width:100%}
+blockquote{border-left:3px solid #0d0d0d;padding:8px 14px;margin:14px 0;background:#f7f7f7;
+  border-radius:0 12px 12px 0;max-height:104px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
+#pad{position:relative;inset:auto;display:block;touch-action:none;pointer-events:auto;width:100%;height:112px;
+  background:#fff;border-radius:12px;outline:1px dashed #c9c9c9;margin:12px 0}
+#snack{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:#0d0d0d;color:#fff;
+  padding:10px 18px;border-radius:12px;z-index:11;max-width:90vw;font-size:14px;box-shadow:var(--shadow)}
+
+/* 课件库 */
+#decks{width:min(520px,calc(100vw - 24px))}
+#decks .deck-tip{margin:4px 0 10px;font-size:12.5px;color:var(--ink-3);line-height:1.5}
+#deck-list{display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow:auto}
+#deck-list .deck-empty{margin:8px 0;font-size:13.5px;color:var(--ink-3)}
+#deck-list .deck-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:14px;background:#fff}
+#deck-list .deck-row.on{border-color:#d0d0d0;background:#fafafa}
+#deck-list .deck-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#deck-list .deck-info strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#deck-list .deck-meta{font-size:12px;color:var(--ink-3)}
+#deck-list .deck-act{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#deck-list .act{font:inherit;font-size:12.5px;line-height:1;min-height:30px;padding:6px 12px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+#deck-list .act:hover{background:var(--hover)}
+#deck-list .act.danger{color:#b42318;border-color:#f0d4ce}
+#deck-list .deck-cur{font-size:12px;color:var(--ink-2);padding:0 2px}
+
+/* 流式回答：生成中暂缓批注 */
+#feed article.streaming .live,#feed article.streaming .ink,
+#feed article.streaming .part,#feed article.streaming .lasso{pointer-events:none}
+#feed>.user,.text{scroll-margin-top:135px}
+
+/* ── 响应式 ── */
+@media (max-width:1099px){
+  .side{position:fixed;left:0;top:0;bottom:0;height:100dvh;box-shadow:0 0 40px rgba(0,0,0,.18);
+    transform:translateX(-100%);transition:transform .22s ease;display:flex}
+  body:not(.side-off) .side{transform:none}
+  body.side-off .side{display:flex}
+  .top h1{max-width:56vw}
+  .composer,#aibar{left:50%}
+}
+@media (min-width:1100px){
+  #side-show{display:none}
+  #scrim{display:none!important}
+  body:not(.side-off) .composer,body:not(.side-off) #aibar{left:calc(50% + 130px)}
+  body.side-off .composer,body.side-off #aibar{left:50%}
+  #feed .wrap{width:756px;max-width:100%}
+}
+.composer,#aibar{max-width:calc(100vw - 24px)}
+@media (min-width:1100px){
+  #side-show{display:inline-flex!important}
+  body:not(.side-off) #side-show{display:none!important}
+}
+@media (max-width:834px){
+  #feed{padding:10px 12px 190px}
+  .tools{gap:0;padding:4px}
+  .tools button{width:34px;height:34px}
+  #tools-fold{width:34px;height:34px}
+  #feed .notes{padding:0 18px 8px}
+  #feed .act-row{padding:0 0 4px}
+  #feed .act-row .act{min-height:36px;padding:9px 10px;font-size:13px}
+  #suggests{padding:0 0 12px}
+  #feed .msg-fail{margin:0 0 12px}
+  #feed .msg-fail .act{min-height:36px;padding:9px 12px;font-size:13px}
+  .top{padding:8px 8px 8px 10px}
+  #deck-list .act{min-height:36px;padding:9px 12px;font-size:13px}
+  #feed .cites{margin:0 0 10px}
+}
+@media (max-width:768px){
+  .composer{width:calc(100% - 16px);bottom:calc(10px + env(safe-area-inset-bottom))}
+  #aibar{width:calc(100% - 16px);bottom:calc(10px + env(safe-area-inset-bottom))}
+  .tools{max-width:calc(100vw - 8px)}
+}
+@media (max-width:560px){
+  .top h1{max-width:44vw}
+  #feed{padding:8px 10px 186px}
+  dialog{width:calc(100vw - 16px);margin:auto auto 8px;max-height:80dvh;border-radius:16px}
+  #aibar{padding:6px 10px;gap:6px}
+  #aibar button{padding:5px 10px;font-size:12.5px}
+}
+@media (max-width:430px){
+  .tools{padding:3px;max-width:calc(100vw - 8px)}
+  .tools button{width:32px;height:32px}
+  #tools-fold{width:32px;height:32px}
+  .top{padding:6px 6px 6px 8px;gap:2px}
+  .top h1{font-size:14px}
+  .composer{padding:6px 8px;border-radius:22px}
+  .composer #prompt{font-size:15px}
+  #aibar{border-radius:16px}
+  dialog{margin:auto auto 4px;padding:16px}
+  #feed .user{max-width:82%}
+}
+
+/* ══ 前端打磨（ChatGPT 网页端观感）：骨架屏 / 操作条对齐 / 快捷卡片 / 版本栈 / 空态居中 ══ */
+/* 骨架屏：等首个字的时候先出三条会呼吸的灰条，比一句「正在思考…」安静 */
+#feed .stream-wait.sk{display:flex;flex-direction:column;gap:9px;padding:6px 0 2px;margin:0}
+#feed .stream-wait.sk i{display:block;height:12px;border-radius:6px;
+  background:linear-gradient(90deg,#f0f0f0 25%,#e7e7e7 37%,#f0f0f0 63%);background-size:400% 100%;
+  animation:sk 1.3s ease-in-out infinite}
+#feed .stream-wait.sk i:nth-child(1){width:58%}
+#feed .stream-wait.sk i:nth-child(2){width:86%}
+#feed .stream-wait.sk i:nth-child(3){width:42%}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+
+/* 操作条与正文左缘对齐（正文 32px）；非最后一条只在 hover / 聚焦时露出来 */
+#feed .act-row{padding:0 32px 6px;gap:2px;transition:opacity .15s ease}
+#feed .act-row .act{min-height:28px;padding:6px 8px}
+#feed article:not(:last-of-type):not(:hover):not(:focus-within) .act-row{opacity:0}
+#feed .cites{margin:0 32px 12px}
+#feed .msg-fail{margin:0 32px 14px}
+
+/* 快捷指令：两张一行的卡片，标题还是那个 .sugg 按钮，说明放在下面 */
+#suggests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 32px 16px}
+#suggests .sugg-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:16px;background:#fff;transition:background .15s,border-color .15s}
+#suggests .sugg-card:hover{background:#f7f7f7;border-color:#e2e2e2}
+#suggests .sugg{font:inherit;font-size:14.5px;font-weight:600;min-height:0;padding:0;border:0;background:none;
+  color:var(--ink);cursor:pointer;text-align:left}
+#suggests .sugg-desc{font-size:12.5px;line-height:1.4;color:var(--ink-3)}
+
+/* 版本栈：重新生成后，回答下面可以 ‹ 翻回上一版 › */
+#feed .ver-nav{display:flex;align-items:center;gap:2px;padding:0 32px 6px}
+#feed .ver-nav .vbtn{font:inherit;font-size:14px;line-height:1;min-height:26px;min-width:26px;padding:4px 6px;
+  border:0;border-radius:8px;background:none;color:var(--ink-2);cursor:pointer}
+#feed .ver-nav .vbtn:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+#feed .ver-nav .vbtn:disabled{opacity:.28;cursor:default}
+#feed .ver-nav .ver-lab{font-size:12.5px;color:var(--ink-3);padding:0 4px;font-variant-numeric:tabular-nums}
+
+/* 空会话：输入框抬到屏幕中间，和上面那句提示凑成首页，发第一条后回到底部 */
+.main:has(#feed:empty) .composer{top:50%;bottom:auto;transform:translate(-50%,-38%)}
+.main:has(#feed:empty) #feed{padding-bottom:0}
+.main:has(#feed:empty) #feed:before{padding-top:20vh}
+
+/* 细滚动条 */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:#d8d8d8;border-radius:8px;border:3px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:#c2c2c2;border:3px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-track{background:transparent}
+
+@media (max-width:834px){
+  #feed .act-row,#feed .ver-nav{padding-left:0;padding-right:0}
+  #feed .cites,#feed .msg-fail{margin-left:0;margin-right:0}
+  #suggests{padding-left:0;padding-right:0}
+  .main:has(#feed:empty) #feed:before{padding-top:16vh}
+}
+
+/* ── 打印：保留与 print.js 兼容 ── */
+@media print{
+  .side,.scrim,.top,.tools,.composer,#aibar,#tip,#snack,.menu,#feed .waiting,#feed .err,.code-copy,#feed .act-row,#feed .ver-nav,#suggests,#feed .msg-fail{display:none!important}
+  .app{display:block;min-height:0}
+  .main{display:block;min-height:0;position:static}
+  #feed{max-width:none;padding:0;margin:0}
+  #feed article{margin:0 0 14px;border:0;overflow:visible}
+  #feed .user{margin:8px 0 8px auto}
+  #feed .sheet>.text:before{visibility:hidden}
+  .wrap{height:auto!important}
+  .sheet{transform:none!important;zoom:.9}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
+/* ── 回放文字坐标复位（保持原首行占位，手写层坐标依赖它） ── */
+#feed .sheet>.text:before{
+  content:'✦   INKCHAT';font-size:12px;letter-spacing:1.4px;font-weight:700;
+  line-height:inherit;height:auto;display:inline;visibility:hidden;
+}
+#feed .text strong{font-size:20px;letter-spacing:-.6px}
+
+/* ══ 第五轮打磨（Apple × ChatGPT 质感）：克制的中性色、发丝级分隔、玻璃顶栏、克制的抬升 ══ */
+/* 书写工具条：从前浮在正文上的药丸改成与顶栏连成一体的整宽玻璃条，正文从下面滑过不再被压住 */
+.tools{position:sticky;top:52px;z-index:4;display:flex;align-items:center;justify-content:center;gap:2px;
+  width:auto;max-width:none;margin:0;padding:6px 12px;border:0;border-top:1px solid rgba(0,0,0,.045);
+  border-bottom:1px solid rgba(0,0,0,.055);border-radius:0;background:rgba(255,255,255,.82);
+  box-shadow:none;backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
+  overflow:visible}
+.tools button{width:34px;height:34px;border-radius:9px;color:var(--ink-2);
+  transition:background .14s ease,color .14s ease,transform .12s ease}
+.tools button:hover{background:rgba(0,0,0,.055);color:var(--ink)}
+.tools button:active{transform:scale(.94)}
+.tools button.active{background:rgba(0,0,0,.075);color:var(--ink)}
+.tools button[data-mode="ai"].active{background:var(--ink);color:#fff}
+.tool-sep{height:16px;background:rgba(0,0,0,.09);margin:0 5px}
+body.tools-folded .tools{width:auto;justify-content:center;padding:4px 12px}
+body.tools-folded .tools button:not(#tools-fold),body.tools-folded .tool-sep{display:none}
+#tools-fold::before{width:15px;height:15px}
+
+/* 顶栏：字重与发丝 */
+.top{min-height:52px;border-bottom:1px solid rgba(0,0,0,.045);background:rgba(255,255,255,.86);
+  backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px)}
+.top h1{font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.icon-btn,.txt-btn{width:34px;height:34px;border-radius:9px;transition:background .14s ease,transform .12s ease}
+.icon-btn:active,.txt-btn:active{transform:scale(.94)}
+.new-chat{transition:background .14s ease}
+.new-chat .i-plus{width:14px;height:14px;flex:0 0 14px}
+
+/* 侧栏：小节标题更轻，选中态只留一层 */
+.side-h{font-size:11.5px;font-weight:600;letter-spacing:.03em;color:#9a9a9a;padding:12px 10px 5px}
+.side-item,.sess-item{font-size:13.5px;transition:background .14s ease}
+.side-item{padding:7px 10px}
+.sess-item{padding:8px 10px}
+.side-item.on{background:rgba(0,0,0,.05);font-weight:600}
+.side-item .n{font-size:11px;color:#b0b0b0}
+.sess.on{background:rgba(0,0,0,.055)}
+.sess:hover{background:rgba(0,0,0,.035)}
+.sess-tools button{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;
+  transition:background .14s ease,color .14s ease}
+.sess-tools .i-pen,.sess-tools .i-x{width:14px;height:14px}
+.sess-tools button:hover{background:rgba(0,0,0,.07)}
+#status{font-size:11.5px;letter-spacing:.01em}
+.side-foot{padding-top:8px}
+
+/* 输入框：更软的投影与更克制的描边，按下有回弹 */
+.composer{border:1px solid rgba(0,0,0,.08);border-radius:28px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 28px rgba(0,0,0,.07);
+  transition:border-color .18s ease,box-shadow .18s ease}
+.composer:focus-within{border-color:rgba(0,0,0,.14);box-shadow:0 2px 4px rgba(0,0,0,.04),0 12px 34px rgba(0,0,0,.10)}
+.composer #prompt{padding:10px 8px 4px}
+.composer .send-btn{width:34px;height:34px;transition:background .15s ease,transform .12s ease,opacity .15s}
+.composer .send-btn:active{transform:scale(.94)}
+.composer .stop-btn{width:34px;height:34px}
+.composer #load,.composer #img-pick,.composer #ai-shortcut{width:34px;height:34px;transition:background .14s ease,color .14s ease,transform .12s ease}
+.composer #load:active,.composer #img-pick:active,.composer #ai-shortcut:active{transform:scale(.94)}
+
+/* 回答区的元信息：页码核对、失败卡、操作条统一成同一种发丝卡 */
+#feed .cites{border:1px solid rgba(0,0,0,.07);border-radius:16px;background:#fafafa}
+#feed .msg-fail{border:1px solid rgba(180,35,24,.18);border-radius:16px}
+#feed .act-row .act{border-radius:8px;transition:background .14s ease,color .14s ease}
+#feed .act-row .act:active{transform:scale(.97)}
+
+/* 快捷卡片：一指抬升，按下压回 */
+#suggests .sugg-card{transition:transform .16s var(--ease-out),box-shadow .16s var(--ease-out),background .16s var(--ease-out),border-color .16s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  #suggests .sugg-card:hover{transform:translateY(-1px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(0,0,0,.06);border-color:rgba(0,0,0,.12)}
+}
+#suggests .sugg-card:active{transform:translateY(0) scale(.99);box-shadow:none}
+
+/* 菜单与弹窗：两级阴影，边缘更薄 */
+.menu{border:1px solid rgba(0,0,0,.07);border-radius:16px;padding:5px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 14px 40px rgba(0,0,0,.14)}
+.menu-item{border-radius:10px;padding:8px 10px;font-size:13.5px;transition:background .12s ease}
+dialog{border:0;border-radius:24px;padding:22px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 24px 80px rgba(0,0,0,.26)}
+dialog::backdrop{background:rgba(0,0,0,.32);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#deck-list .deck-row{border:1px solid rgba(0,0,0,.07);border-radius:16px;transition:background .14s ease,border-color .14s ease}
+#feed .notes details{border:1px solid rgba(0,0,0,.07);border-radius:16px;background:#fafafa}
+
+/* 选中文字与焦点环：换成中性色，和整体一致 */
+::selection{background:rgba(0,0,0,.12)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.side-item:focus-visible{
+  outline:2px solid #0d0d0d;outline-offset:2px}
+.composer .send-btn:focus-visible,.composer .stop-btn:focus-visible{outline-offset:3px}
+
+/* 减少动效偏好：全部静止 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* 弹窗内的控件：从前残留的绿色主题按钮/输入框统一到同一套中性色 */
+dialog button{border:1px solid rgba(0,0,0,.1);border-radius:10px;background:#fff;color:var(--ink);
+  font-size:13.5px;padding:8px 12px;transition:background .14s ease,border-color .14s ease,color .14s ease,transform .12s ease}
+dialog button:hover{background:#f4f4f4}
+dialog button:active{transform:scale(.98)}
+dialog button.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;
+  min-height:44px;border-radius:12px;font-size:14.5px}
+dialog button.primary:hover{background:#000;border-color:#000}
+dialog button:disabled{opacity:.35}
+dialog input,dialog textarea,dialog select{border:1px solid rgba(0,0,0,.1);border-radius:10px;
+  padding:9px 11px;font-size:14px;background:#fff;color:var(--ink);outline:2px solid transparent;outline-offset:1px;
+  transition:border-color .14s ease,box-shadow .14s ease}
+dialog input:focus,dialog textarea:focus,dialog select:focus{border-color:rgba(0,0,0,.3);box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+dialog label{font-size:12.5px;color:var(--ink-3)}
+#compose label{display:block;margin-bottom:8px}
+#compose .line{gap:8px}
+#pad{border-radius:14px;outline:1px dashed rgba(0,0,0,.16);background:#fcfcfc}
+dialog blockquote{border-left:2px solid var(--ink);background:#f7f7f7;border-radius:0 12px 12px 0;padding:10px 14px;color:var(--ink-2)}
+#decks .deck-tip{font-size:12.5px;line-height:1.6}
+#decks strong{font-size:15px}
+#error{font-size:12.5px;color:#b42318}
+
+/* 工具条再收一点：高度回到 44，玻璃边更薄 */
+.tools{padding:5px 12px}
+.tools button{width:32px;height:32px}
+.tool-sep{height:14px}
+/* 侧栏与内容之间的发丝线（桌面宽屏） */
+@media (min-width:1100px){.side{border-right:1px solid rgba(0,0,0,.045)}}
+/* 顶栏与工具条只留一条发丝 */
+.tools{border-top:0}
+
+/* 空会话：提示下面补一行说明（CSS 生成，不新增 DOM） */
+#feed:empty::after{content:'上传课件、圈选一段文字，或直接提问——回答会标出页码与原文。';display:block;
+  text-align:center;font-size:13.5px;line-height:1.6;color:var(--ink-3);padding:10px 24px 0;letter-spacing:.01em}
+@media (max-width:834px){#feed:empty::after{font-size:12.5px;padding-top:8px}}
+
+/* ══ 第六轮：动效曲线、进入动效、焦点与偏好（Apple 动态 × 可访问性） ══ */
+:root{
+  color-scheme:light;
+  --ease-out:cubic-bezier(.23,1,.32,1);       /* 按压/悬停：快出慢停 */
+  --ease-in-out:cubic-bezier(.77,0,.175,1);   /* 往返切换 */
+}
+/* 所有交互过渡统一到同一条曲线，时长都还在 180ms 内 */
+.icon-btn,.txt-btn,.tools button,.side-item,.sess-item,.new-chat,.menu-item,.sess-tools button,
+.composer,.composer .send-btn,.composer .stop-btn,.composer #load,.composer #img-pick,.composer #ai-shortcut,
+#feed .act-row .act,#suggests .sugg-card,#deck-list .deck-row,dialog button{
+  transition-timing-function:var(--ease-out)}
+
+/* 按下即响应：不等 click，pointerdown 就有颜色回执 */
+.side-item:active,.sess-item:active,.new-chat:active,.menu-item:active{background:rgba(0,0,0,.075)}
+.sess-tools button:active{background:rgba(0,0,0,.12)}
+#feed .ver-nav .vbtn:active{background:rgba(0,0,0,.07)}
+
+/* 搜索框：真正的焦点环（之前只有背景变灰） */
+.search:has(input:focus-visible){background:var(--hover);box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+.search input:focus-visible{outline:2px solid rgba(0,0,0,.55);outline-offset:2px;border-radius:6px}
+
+/* 正文的标题与列表：marked 会吐 h1–h4/ul/ol，但此前一直是浏览器默认字号与边距 */
+#feed .text h1,#feed .text h2,#feed .text h3,#feed .text h4{margin:1.15em 0 .4em;font-weight:650;
+  line-height:1.3;letter-spacing:-.012em;color:var(--ink)}
+#feed .text h1{font-size:1.34em}
+#feed .text h2{font-size:1.2em}
+#feed .text h3{font-size:1.08em}
+#feed .text h4{font-size:1em}
+#feed .text h1:first-child,#feed .text h2:first-child,#feed .text h3:first-child,#feed .text h4:first-child{margin-top:0}
+#feed .text p{margin:0 0 .85em}
+#feed .text p:last-child{margin-bottom:0}
+#feed .text ul,#feed .text ol{margin:.2em 0 .9em;padding-left:1.35em}
+#feed .text li{margin:.22em 0}
+#feed .text li>p{margin:.2em 0}
+#feed .text blockquote{margin:.8em 0;padding:.2em 0 .2em .95em;border-left:2px solid rgba(0,0,0,.16);color:var(--ink-2)}
+#feed .text strong{font-weight:650}
+
+/* 菜单：从触发它的「…」按钮方向长出来 */
+#more-menu{transform-origin:top right}
+#more-menu:not([hidden]){animation:ink-menu-in .15s var(--ease-out)}
+@keyframes ink-menu-in{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
+
+/* 弹窗：内容轻微放大淡入（不只是背景变黑），240ms 内完成 */
+dialog[open]{animation:ink-dialog-in .24s var(--ease-out)}
+dialog[open]::backdrop{animation:ink-fade-in .24s ease-out}
+@keyframes ink-dialog-in{from{opacity:0;transform:translateY(8px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes ink-fade-in{from{opacity:0}to{opacity:1}}
+
+/* 弹窗内输入：可见焦点环代替只换描边色 */
+dialog input:focus-visible,dialog textarea:focus-visible,dialog select:focus-visible{
+  outline:2px solid rgba(0,0,0,.5);outline-offset:1px;border-color:rgba(0,0,0,.4)}
+
+/* 减少透明度：玻璃一律退回实色，不模糊背后的字 */
+@media (prefers-reduced-transparency:reduce){
+  .top,.tools,#more-menu{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+  dialog::backdrop{background:rgba(0,0,0,.42);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* 高对比：字色、发丝线、选中态都加深一档 */
+@media (prefers-contrast:more){
+  :root{--ink-2:#3d3d3d;--ink-3:#5c5c5c;--line:#bfbfbf}
+  .top,.tools{border-bottom-color:rgba(0,0,0,.32)}
+  .composer{border-color:rgba(0,0,0,.45)}
+  .side-item.on,.sess.on{background:rgba(0,0,0,.14)}
+  .sess:hover,.side-item:hover{background:rgba(0,0,0,.08)}
+  #feed .act-row .act{color:#3d3d3d}
+  .menu-item:hover{background:rgba(0,0,0,.1)}
+}
+
+/* 触屏：卡片不做悬停抬升（否则点完一直“浮着”），改成按下的压感 */
+@media (hover:none),(pointer:coarse){
+  #suggests .sugg-card:hover{transform:none;box-shadow:none;border-color:var(--line)}
+  #suggests .sugg-card:active{background:#f7f7f7}
+}
+
+/* ══ 第七轮：回答正文排版（ChatGPT 的阅读节奏 × Apple 的克制） ══
+   .sheet 756 / 内边距 / .text:before 一个数都不动：有墨迹的旧回答保持 16px/1.85 原样，
+   批注坐标不会漂。只有 v2（新建、还没有墨迹的回答）走下面这套更紧的字号与间距。 */
+#feed article.v2 .sheet>.text{font-size:15.5px;line-height:1.72;letter-spacing:-.003em}
+#feed article.v2 .text strong{font-size:inherit;font-weight:650;letter-spacing:0}
+#feed article.v2 .text p{margin:0 0 .78em}
+#feed article.v2 .text p:last-child{margin-bottom:0}
+
+/* 标题：不靠字号压人，靠字重和留白分层 */
+#feed article.v2 .text h1,#feed article.v2 .text h2,#feed article.v2 .text h3,#feed article.v2 .text h4{
+  margin:1.05em 0 .38em;font-weight:650;line-height:1.35;letter-spacing:-.01em}
+#feed article.v2 .text h1{font-size:1.3em}
+#feed article.v2 .text h2{font-size:1.16em}
+#feed article.v2 .text h3{font-size:1.05em}
+#feed article.v2 .text h4{font-size:1em}
+
+/* 列表：缩进收一点，行距跟正文走，不再被浏览器的 1em 顶开 */
+#feed article.v2 .text ul,#feed article.v2 .text ol{margin:.3em 0 .85em;padding-left:1.25em}
+#feed article.v2 .text li{margin:.18em 0}
+#feed article.v2 .text li::marker{color:var(--ink-3)}
+#feed article.v2 .text li>p{margin:.15em 0}
+
+/* 行内代码与代码块：回到 13.5px 的等宽，留白不抢正文 */
+#feed article.v2 .text code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  font-size:.88em;color:var(--ink)}
+#feed article.v2 .text :not(pre)>code{background:rgba(0,0,0,.055);padding:1.5px 5px;border-radius:5px}
+#feed article.v2 .text pre{margin:.85em 0;padding:12px 14px;border-radius:12px;background:#f7f7f8;
+  font-size:13.5px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere}
+#feed article.v2 .text pre code{font-size:inherit;background:none;padding:0}
+
+/* 表格：只留横向发丝线，表头变轻——ChatGPT 表格那种读法 */
+#feed article.v2 .text table{width:100%;margin:.9em 0;font-size:13.5px;line-height:1.5;border-collapse:collapse}
+#feed article.v2 .text th,#feed article.v2 .text td{border:0;border-bottom:1px solid rgba(0,0,0,.07);
+  padding:8px 10px;text-align:left;vertical-align:top}
+#feed article.v2 .text th{background:none;color:var(--ink-2);font-weight:600;font-size:12.5px;
+  border-bottom-color:rgba(0,0,0,.12);white-space:nowrap}
+#feed article.v2 .text tr:last-child td{border-bottom:0}
+
+/* 引用与分隔线 */
+#feed article.v2 .text blockquote{margin:.8em 0;padding:.05em 0 .05em .95em;border-left:2px solid rgba(0,0,0,.14);
+  color:var(--ink-2);background:none}
+#feed article.v2 .text hr{margin:1.25em 0;border-top:1px solid rgba(0,0,0,.08)}
+#feed article.v2 .text a{text-decoration-color:rgba(0,0,0,.3);text-underline-offset:2.5px}
+#feed article.v2 .text a:hover{text-decoration-color:currentColor}
+
+/* ══ 第八轮：公式（KaTeX 本地库，无 CDN） ══ */
+#feed .text .katex{font-size:1.04em}
+#feed .text .katex-display{margin:.95em 0;padding:2px 0;overflow-x:auto;overflow-y:hidden}
+#feed .text .katex-display>.katex{font-size:1.12em}
+#feed article.v2 .text .katex-display{margin:.95em 0}
+#feed .text .katex-error{color:var(--ink-3);font-family:ui-monospace,Menlo,monospace;font-size:.9em}

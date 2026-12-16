@@ -1,0 +1,268 @@
+/* ══ InkChat · iPad reading & writing polish ══
+   最后一层轻量覆盖：不改 .sheet 756 的旧坐标，新回答用 v4 的 720 列。
+   颜色只使用暖白、浅灰、深墨色，不引入渐变和装饰性卡片。 */
+:root{
+  --pc-bg:#ffffff;--pc-side:#f7f7f8;--pc-bubble:#f1f1f2;--pc-ink:#1c1c1e;--pc-sub:#626267;
+  --pc-line:rgba(60,60,67,.10);--pc-soft:#f4f4f5;--pc-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+}
+html,body{background:var(--pc-bg);color:var(--pc-ink)}
+body{font-family:var(--pc-font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#d9d9de;color:#111}
+
+/* ── sidebar & top bar ── */
+.side{background:var(--pc-side);border-right:1px solid rgba(60,60,67,.07);color:var(--pc-ink)}
+.side-top{align-items:center;min-height:52px;padding-top:8px;padding-bottom:6px}
+.side-top .brand{font-family:var(--pc-font);font-size:18px;font-weight:700;letter-spacing:-.025em;color:var(--pc-ink)}
+.side .icon-btn{width:40px;height:40px;min-height:40px;border-radius:11px;color:var(--pc-sub)}
+.side .icon-btn:hover{background:rgba(60,60,67,.07);color:var(--pc-ink)}
+.new-chat{height:42px;padding:0 12px;margin:2px 0 6px;border:1px solid rgba(60,60,67,.08);
+  border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.035);font-family:var(--pc-font);
+  font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:var(--pc-ink)}
+.new-chat:hover{background:#fff;border-color:rgba(60,60,67,.16);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.side-item{min-height:40px;border-radius:10px;font-family:var(--pc-font);font-size:14px;color:var(--pc-ink)}
+.side-item:hover{background:rgba(60,60,67,.06)}
+.side .search{height:40px;border-radius:11px;background:#eeeef1;border:1px solid transparent}
+.side .search:focus-within{background:#fff;border-color:rgba(60,60,67,.14)}
+.side .search input{font-size:13.5px;color:var(--pc-ink)}
+.side .side-h{font-family:var(--pc-font);font-size:12px;font-weight:600;letter-spacing:.01em;color:#8a8a8f}
+.side .side-sec{padding-top:6px}
+.side .side-foot{border-top:1px solid rgba(60,60,67,.07);padding-top:8px}
+.side .side-foot .state{font-size:12px;color:#8a8a8f}
+.side .side-account-btn{border-radius:14px;border:1px solid rgba(60,60,67,.08);background:rgba(255,255,255,.72);min-height:52px}
+.side .account-name{font-size:14px;font-weight:600;color:var(--pc-ink)}
+.side .account-sub{font-size:11.5px;color:#8a8a8f}
+
+.top{height:52px;min-height:52px;padding:0 16px 0 18px;background:rgba(255,255,255,.94);
+  border-bottom:1px solid rgba(60,60,67,.07);backdrop-filter:saturate(1.5) blur(18px);-webkit-backdrop-filter:saturate(1.5) blur(18px)}
+.top h1{font-family:var(--pc-font);font-size:17px;font-weight:600;letter-spacing:-.015em;color:var(--pc-ink)}
+.top .icon-btn,.top .txt-btn{width:40px;height:40px;min-height:40px;border-radius:11px;color:var(--pc-sub)}
+.top .icon-btn:hover,.top .txt-btn:hover{background:rgba(60,60,67,.06);color:var(--pc-ink)}
+.top .account-fab{border-radius:12px;background:rgba(247,247,248,.85);border:1px solid rgba(60,60,67,.07)}
+/* Only the text label is hidden; the download glyph inside #print stays visible and centered. */
+.top .txt-btn span:not(.i-down){display:none}
+.top .txt-btn>span.i-down{display:block;flex:0 0 auto;margin:0 auto}
+#print{display:inline-flex;align-items:center;justify-content:center}
+
+/* ── tools: a quiet floating pen box ── */
+nav.tools{top:58px;padding:5px 8px;border:1px solid rgba(60,60,67,.08);border-radius:18px;
+  background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 26px -14px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px)}
+nav.tools button{width:40px;height:40px;border-radius:999px;color:var(--pc-sub)}
+nav.tools button[data-mode="ai"]{background:#f2f2f4;color:#1c1c1e;margin-left:8px}
+nav.tools button[data-mode="ai"].active{background:#1c1c1e;color:#fff}
+nav.tools .tool-sep{height:20px;margin:0 4px}
+nav.tools button.fold{width:34px;height:34px}
+
+/* ── reading column: old answers keep 756; new v4 answers get 720 ── */
+@media screen and (min-width:700px){
+  #feed{max-width:752px;padding-left:16px;padding-right:16px}
+  #feed article:not(.v4){width:756px;margin-left:calc(50% - 378px);margin-right:0}
+  #feed article:not(.v4) .wrap{width:756px;max-width:none;margin-left:0;margin-right:0}
+  #feed article.v4{width:720px;margin-left:auto;margin-right:auto}
+  #feed article.v4 .wrap{width:720px;max-width:100%;margin-left:auto;margin-right:auto}
+  #feed article.v4 .sheet{width:720px}
+  #feed article.v4 .sheet>.text{padding-left:28px;padding-right:28px}
+  #feed article.v4 .notes{padding-left:28px;padding-right:28px}
+  #feed article.v4 .act-row{padding-left:28px;padding-right:28px}
+  #feed article.v4 .cites,#feed article.v4 .msg-fail,#feed article.v4 .src-line{margin-left:28px;margin-right:28px}
+}
+@media screen and (max-width:699px){
+  #feed article.v4 .sheet{width:min(720px,100%)}
+}
+
+/* user bubble: quiet, right aligned, not a full-width card */
+#feed .user{max-width:min(74%,560px);background:var(--pc-bubble);color:var(--pc-ink);
+  border-radius:18px;padding:8px 14px;font-size:14px;line-height:21px;letter-spacing:0}
+#feed .user.deck{background:var(--pc-bubble)}
+#feed article{margin-top:4px;margin-bottom:18px}
+
+/* new-answer typography (only v4) */
+#feed article.v4 .sheet>.text{font-family:var(--pc-font);font-size:15.5px;line-height:1.62;letter-spacing:-.002em;color:var(--pc-ink)}
+#feed article.v4 .text p{margin-bottom:9px}
+#feed article.v4 .text h1,#feed article.v4 .text h2,#feed article.v4 .text h3,#feed article.v4 .text h4{font-family:var(--pc-font);letter-spacing:-.015em;color:#151517}
+#feed article.v4 .text h1{font-size:19px}
+#feed article.v4 .text h2{font-size:18px}
+#feed article.v4 .text h3{font-size:16px}
+#feed article.v4 .text h4{font-size:15px}
+#feed article.v4 .text pre{border-radius:12px;background:#f5f5f6;padding:12px 14px}
+#feed article.v4 .text code{font-size:13px}
+#feed article.v4 .text table{font-size:13.5px;line-height:1.5}
+#feed article.v4 .text th{font-size:12.5px;color:var(--pc-sub)}
+
+/* action row: one line of quiet icons */
+#feed .act-row{gap:2px;min-height:38px;align-items:center}
+#feed .act-row .act{width:38px;height:38px;min-height:38px;border-radius:10px;color:#77777c;font-size:0}
+#feed .act-row .act:hover{background:#f2f2f4;color:#1c1c1e}
+#feed .act-row .act::before{width:16px;height:16px}
+#feed .ver-nav{padding-top:0;padding-bottom:4px}
+#feed article.v4 .ver-nav{padding-left:28px;padding-right:28px}
+#feed .ver-nav .vbtn{width:34px;min-height:34px;border-radius:9px}
+#feed .ver-nav .vbtn:hover:not(:disabled){background:#f2f2f4}
+
+/* source line: one expandable line, sent excerpts and cited pages separated */
+#feed .cites,#feed .src-line{margin-top:0;margin-bottom:10px;padding:0;border:0;
+  border-top:1px solid rgba(60,60,67,.08);border-bottom:0;border-radius:0;background:transparent;
+  font-family:var(--pc-font);font-size:12.5px;color:var(--pc-sub)}
+#feed .cites>summary{display:flex;align-items:center;gap:6px;min-height:36px;padding:7px 0;list-style:none;
+  cursor:pointer;font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--pc-sub)}
+#feed .cites>summary::-webkit-details-marker{display:none}
+#feed .cites>summary::before{content:"";width:13px;height:13px;flex:0 0 13px;border-radius:3px;
+  background:currentColor;opacity:.55;-webkit-mask:url("icons/chevron-right.svg") center/contain no-repeat;mask:url("icons/chevron-right.svg") center/contain no-repeat;transition:transform .16s ease}
+#feed .cites[open]>summary::before{transform:rotate(90deg)}
+#feed .cites[open]>summary{color:var(--pc-ink)}
+#feed .cites .src-sent{padding:2px 0 8px}
+#feed .cites .src-cited-label{margin:6px 0 4px;padding-top:8px;border-top:1px solid rgba(60,60,67,.06);
+  font-size:11.5px;font-weight:600;color:#8a8a8f;letter-spacing:.01em}
+#feed .cites ol{margin:0;padding-left:18px}
+#feed .cites li{margin:3px 0;line-height:1.5;font-size:12.5px}
+#feed .cites .src{display:block;color:#3a3a3d;font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+#feed .cites .warn,#feed .cites .warn .src{color:#b4534a}
+#feed .deck-src{display:block;padding:0;margin:0;border:0;background:transparent;border-radius:0;box-shadow:none}
+#feed .deck-src-head{margin:0 0 6px;font-size:11.5px;line-height:1.5;color:#8a8a8f;font-weight:500}
+#feed .deck-src-hit{margin:0 0 6px;padding:0 0 0 10px;border-left:2px solid #e4e4e7;color:#3a3a3d;
+  font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#feed .deck-src-note{margin:0;font-size:12px;color:#8a8a8f}
+#feed .src-note{margin:0 32px 8px;padding:0;border:0;background:transparent}
+
+/* failure / interruption: clear title, quiet explanation, one retry button */
+#feed .msg-fail{margin-top:4px;padding:12px 14px;border:1px solid rgba(180,83,74,.16);
+  border-radius:14px;background:#faf8f8;color:#8f3f37;font-size:13px;line-height:1.5}
+#feed .msg-fail .act{min-height:34px;padding:6px 12px;border-radius:10px;background:#fff;
+  border:1px solid rgba(60,60,67,.12);color:#1c1c1e;font-size:13px}
+#feed .msg-fail .act:hover{background:#f4f4f5}
+
+/* composer: same quiet surface as the reading column */
+.composer{width:min(720px,calc(100% - 32px));bottom:calc(14px + env(safe-area-inset-bottom));
+  border:1px solid rgba(60,60,67,.12);border-radius:24px;padding:9px 12px 9px;
+  background:rgba(255,255,255,.97);box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 32px -14px rgba(0,0,0,.20)}
+.composer:focus-within{border-color:rgba(60,60,67,.2);box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 34px -14px rgba(0,0,0,.24)}
+.composer #prompt{font-family:var(--pc-font);font-size:16px;line-height:1.5;padding:6px 4px 2px;color:var(--pc-ink)}
+.composer #prompt::placeholder{color:#9a9a9f}
+.composer #load,.composer #img-pick,.composer #ai-shortcut{width:38px;height:38px;border-radius:50%;color:var(--pc-sub)}
+.composer #ai-shortcut{font-size:13px;color:var(--pc-sub)}
+.composer .send-btn,.composer .stop-btn{width:38px;height:38px;background:#1c1c1e;color:#fff}
+.composer .send-btn[disabled]{background:#d5d5d9}
+.home-title{font-family:var(--pc-font);font-size:26px;font-weight:650;letter-spacing:-.03em;color:var(--pc-ink)}
+.home-hints{margin-top:14px}
+.home-hint{font-family:var(--pc-font);font-size:13px;color:var(--pc-sub);border-radius:999px;background:#f7f7f8}
+.home-hint:hover{background:#efeff1;color:var(--pc-ink)}
+
+/* AI draft bar + pen panel: compact, same ink surface */
+#aibar{width:min(720px,calc(100% - 32px));border:1px solid rgba(60,60,67,.1);border-radius:20px;
+  padding:7px 10px;background:rgba(255,255,255,.97);box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px -16px rgba(0,0,0,.22)}
+#aibar button{min-height:36px;border-radius:999px;font-family:var(--pc-font);font-size:12.5px}
+#aibar button.primary{background:#1c1c1e;border-color:#1c1c1e}
+.brush-pop{width:292px;padding:12px;border-radius:18px;border-color:rgba(60,60,67,.1);
+  box-shadow:0 18px 44px -18px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.06)}
+.brush-preview{height:42px}
+.brush-section-label,.brush-range-label,.brush-custom-label{font-family:var(--pc-font);color:#8a8a8f}
+
+/* local question dialog */
+dialog#popup,#popup{width:min(480px,calc(100vw - 28px));border:1px solid rgba(60,60,67,.1);border-radius:22px;
+  padding:16px 18px 16px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.04),0 24px 64px -24px rgba(0,0,0,.28)}
+#popup .line.popup-head{min-height:38px;margin:-2px 0 4px}
+#popup #popup-title{font-size:15px;font-weight:600;letter-spacing:-.015em}
+#popup #quote{font-family:var(--pc-font);font-size:13px;line-height:1.55;color:var(--pc-sub);
+  padding:2px 0 10px 10px;border-left:2px solid #e5e5e8;margin:0 0 8px}
+#popup #result{font-family:var(--pc-font);font-size:15px;line-height:1.65;color:var(--pc-ink)}
+#popup #result p{margin:0 0 7px}
+#popup #result pre{border-radius:11px;background:#f5f5f6}
+#popup #review-add-row{margin-top:10px;padding-top:8px;border-top:1px solid rgba(60,60,67,.07)}
+#popup #review-add{min-height:36px;border-radius:999px;font-size:12.5px;background:#f4f4f5;color:#1c1c1e;border:1px solid rgba(60,60,67,.1)}
+#popup #self-grade button,#popup #practice button,#popup #compose button{font-family:var(--pc-font);font-size:12.5px}
+#popup #practice{border-radius:16px}
+#popup #practice-pad{background-size:18px 18px}
+#popup #ask,#popup #practice-reveal{border-radius:999px}
+
+/* review center: same type + quiet surfaces */
+dialog#review-list{border:1px solid rgba(60,60,67,.1);border-radius:22px;padding:16px 18px;background:#fff}
+dialog#review-list .review-list-head strong{font-family:var(--pc-font);font-size:15px;font-weight:600}
+dialog#review-list #review-controls{gap:8px}
+dialog#review-list .review-tabs button{border-radius:999px;font-family:var(--pc-font);font-size:12.5px}
+dialog#review-list #review-search{border-radius:10px;background:#f7f7f8}
+dialog#review-list #review-items .review-item{border-color:rgba(60,60,67,.08);border-radius:13px;background:#fff}
+dialog#review-list #review-items .review-item:hover{background:#f7f7f8}
+dialog#review-list .review-item-prompt{font-family:var(--pc-font);font-size:14px;line-height:1.45}
+
+/* dialogs + backups */
+dialog#decks{border:1px solid rgba(60,60,67,.1);border-radius:22px;background:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid rgba(28,28,30,.38);outline-offset:2px}
+nav.tools button:focus-visible{outline:2px solid rgba(28,28,30,.18);outline-offset:1px}
+
+/* touch / safe-area */
+@media (pointer:coarse){
+  .side-item,.new-chat,.side .icon-btn,.top .icon-btn,.top .txt-btn{min-height:44px}
+  .composer .send-btn,.composer .stop-btn,.composer #load,.composer #img-pick,.composer #ai-shortcut{width:42px;height:42px}
+  nav.tools button{width:42px;height:42px}
+  dialog button,#popup button{min-height:40px}
+}
+
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition-duration:.01ms;animation-duration:.01ms}}
+
+/* long answers and source blocks: clear the floating tools on anchor scroll */
+#feed .cites{scroll-margin-top:118px}
+#feed article{scroll-margin-top:118px}
+#to-latest{left:auto;right:18px;transform:none}
+#to-latest:active{transform:scale(.95)}
+/* no-match explanation: one quiet sentence, not a downgrade paragraph */
+#feed .deck-src.src-note{margin:0 32px 10px;font-size:12.5px;line-height:1.45;color:#8a8a8f}
+#feed article.v4 .deck-src.src-note{margin-left:28px;margin-right:28px}
+#feed .deck-src.src-note .deck-src-note{margin:0}
+
+
+/* Answer action row: icon-only copy / regenerate / more; touch target stays 44px. */
+#feed .act-row .act-more-wrap{position:relative;display:inline-flex;align-items:center}
+#feed .act-row .act.act-more{min-width:44px;min-height:44px;width:44px;height:44px}
+#feed .act-row .act.act-more::before{
+  -webkit-mask-image:url("icons/ellipsis.svg");mask-image:url("icons/ellipsis.svg");
+}
+#feed .act-row .act.act-regen::before{
+  -webkit-mask-image:url("icons/redo-2.svg");mask-image:url("icons/redo-2.svg");
+}
+#feed .act-row .act.act-copy::before{
+  -webkit-mask-image:url("icons/copy.svg");mask-image:url("icons/copy.svg");
+}
+#feed .act-menu{
+  position:absolute;top:calc(100% + 4px);left:0;z-index:40;display:flex;flex-direction:column;
+  min-width:132px;padding:4px;border:1px solid #e5e5e7;border-radius:12px;background:#fff;
+  box-shadow:0 8px 24px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+}
+#feed .act-menu[hidden]{display:none}
+#feed .act-row .act-menu .act-menu-item{
+  width:100%;height:auto;min-height:40px;padding:9px 12px;border-radius:8px;
+  font-size:13px;line-height:1.35;text-align:left;white-space:nowrap;color:#b42318;
+}
+#feed .act-row .act-menu .act-menu-item::before{display:none}
+#feed .act-row .act-menu .act-menu-item:hover,
+#feed .act-row .act-menu .act-menu-item:focus-visible{background:#fef2f2;color:#991b1b}
+
+/* Local answer: a bottom reading sheet. It stays above the composer and below the
+   pen bar, so the current answer/selection remains visible instead of being covered. */
+dialog#popup[open],#popup[open]{
+  position:fixed;
+  top:auto;
+  left:0;
+  right:0;
+  bottom:calc(92px + env(safe-area-inset-bottom,0px));
+  width:min(520px,calc(100vw - 28px));
+  max-width:calc(100vw - 28px);
+  max-height:min(52dvh,460px);
+  margin:0 auto;
+  transform:none;
+  border-radius:22px;
+}
+
+/* Pin number chips: on narrow portrait screens the pen bar docks to the right edge and
+   would cover the chip, so a mis-tap switches the pen mode. Move only the chip into the
+   left whitespace of the sheet (chip stays 32x42, vertical centering unchanged).
+   The sheet's left gutter is ~6px at 768 and ~32px at 820, and the answer text starts
+   28px inside the sheet, so left:-4px puts the chip's right edge exactly at the text
+   start and keeps the chip's centre inside the viewport and tappable.
+   Text, old-annotation geometry, pen bar position and scrolling are untouched. */
+@media (orientation:portrait) and (max-width:900px){
+  body.pin-reading:has(.tools.dock-right) #feed .sheet>.pin-jump:not([hidden]){
+    right:auto;
+    left:-4px;
+    transform:translateY(-50%);
+  }
+}

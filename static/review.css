@@ -1,0 +1,544 @@
+/* iPad review UI — black / white / gray, compact Apple style */
+header.top #review-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 其他样式表曾把该按钮压成 40px 固定宽导致“待复习”挤出：改为按内容宽度 + 左右留白。 */
+  width: auto !important;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  margin: 0;
+  border: 1px solid #d9d9de;
+  border-radius: 999px;
+  background: #f2f2f7;
+  color: #1c1c1e;
+  font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+}
+header.top #review-open:active {
+  background: #e5e5ea;
+}
+@media (max-width: 768px) {
+  header.top #review-open {
+    display: inline-flex;
+    width: auto !important;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+#review-list {
+  width: min(410px, calc(100vw - 32px));
+  max-height: min(70vh, 640px);
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  background: #fff;
+  color: #1c1c1e;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+#review-list::backdrop {
+  background: rgba(0, 0, 0, 0.28);
+}
+#review-list .review-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 12px 18px;
+  background: #fff;
+  border-bottom: 1px solid #ececec;
+}
+#review-list #review-list-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #1c1c1e;
+}
+#review-list #review-list-title:focus {
+  outline: none;
+}
+#review-list .review-list-head .grow {
+  flex: 1 1 auto;
+}
+#review-list #review-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6e6e73;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#review-list #review-close:active {
+  background: #f2f2f7;
+}
+#review-list #review-items {
+  max-height: calc(min(70vh, 640px) - 66px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+#review-list .review-list-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#review-items .review-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid #f0f0f0;
+  border-radius: 0;
+  background: #fff;
+  color: #1c1c1e;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+#review-items .review-item:last-child {
+  border-bottom: 0;
+}
+#review-items .review-item:active {
+  background: #f7f7f8;
+}
+#review-items .review-item::after {
+  content: "\203A";
+  flex: 0 0 auto;
+  padding-left: 8px;
+  color: #c7c7cc;
+  font-size: 18px;
+  line-height: 1;
+}
+
+#popup #prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: #1c1c1e;
+}
+#popup #prompt-row #prompt-value {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  -webkit-line-clamp: unset;
+  text-overflow: clip;
+  overflow: visible;
+}
+#popup #prompt-row #prompt-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 0 auto;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font: 400 12px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  flex: 0 0 auto;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+#popup #prompt-row #prompt-edit:active {
+  color: #1c1c1e;
+}
+#popup #prompt-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#popup #prompt-form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#popup #prompt-form #prompt-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e5e5ea;
+  border-radius: 12px;
+  background: #f7f7f8;
+  color: #1c1c1e;
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#popup #prompt-form #prompt-input:focus {
+  outline: none;
+  border-color: #d1d1d6;
+  background: #fff;
+}
+#popup #prompt-form #prompt-cancel {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #8e8e93;
+  font: 400 14px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#popup #prompt-form #prompt-save {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1c1c1e;
+  color: #fff;
+  font: 500 14px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#popup #prompt-form #prompt-save:active {
+  background: #000;
+}
+
+#popup #self-grade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: #1c1c1e;
+}
+#popup #self-grade p {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: #8e8e93;
+  font-size: 13px;
+}
+#popup #self-grade button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d9d9de;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1c1e;
+  font: 400 14px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+#popup #self-grade button[aria-pressed="true"] {
+  background: #1c1c1e;
+  border-color: #1c1c1e;
+  color: #fff;
+  font-weight: 500;
+}
+
+#review-open[hidden],
+#review-list[hidden],
+#review-close[hidden],
+#review-items[hidden],
+#prompt-row[hidden],
+#prompt-value[hidden],
+#prompt-edit[hidden],
+#prompt-form[hidden],
+#prompt-input[hidden],
+#prompt-save[hidden],
+#prompt-cancel[hidden],
+#self-grade[hidden],
+#self-grade button[hidden] {
+  display: none !important;
+}
+
+@media print {
+  header.top #review-open,
+  #review-list,
+  #popup #prompt-edit,
+  #popup #prompt-form,
+  #popup #self-grade,
+  #popup #review-add-row {
+    display: none !important;
+  }
+}
+
+/* 默写态只保留独立题干和练习区；标签页、引文、悬浮输入区、进度全文都不参与渲染。 */
+#popup.recalling #quote,
+#popup.recalling #compose,
+#popup.recalling #error,
+#popup.recalling #popup-body .tab-row { display: none !important; }
+#popup #prompt-value.prompt-guide { color: #8e8e93; font-size: 13px; }
+
+/* 默写时背景必须完全遮住正文，避免在浮窗外侧读到答案。 */
+#popup.recalling::backdrop { background: #fff; opacity: 1; }
+dialog#popup.recalling::backdrop { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Review center: current/all sessions, status filters, search, grouped list. */
+.side .review-side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 0 8px;
+}
+.side .review-side .side-meta {
+  min-width: 18px;
+  text-align: right;
+}
+#review-list[open] {
+  display: flex;
+  flex-direction: column;
+}
+#review-list #review-controls {
+  flex: 0 0 auto;
+  padding: 10px 14px 10px 18px;
+  border-bottom: 1px solid #ececec;
+  background: #fff;
+}
+#review-controls .review-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+#review-controls .review-tabs button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #d9d9de;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1c1e;
+  font: 400 12px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#review-controls .review-tabs button[aria-pressed="true"] {
+  background: #1c1c1e;
+  border-color: #1c1c1e;
+  color: #fff;
+  font-weight: 500;
+}
+#review-controls .review-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+#review-controls .review-search > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#review-controls #review-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e5e5ea;
+  border-radius: 12px;
+  background: #f7f7f8;
+  color: #1c1c1e;
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#review-controls #review-search:focus {
+  outline: none;
+  border-color: #d1d1d6;
+  background: #fff;
+}
+#review-list #review-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#review-items .review-group-title {
+  margin: 0;
+  padding: 10px 18px 6px;
+  background: #f7f7f8;
+  color: #6e6e73;
+  font: 600 12px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.02em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#review-items .review-item {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 18px;
+}
+#review-items .review-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#review-items .review-item-prompt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #1c1c1e;
+  font-size: 15px;
+  line-height: 1.4;
+}
+#review-items .review-item-prompt.pending {
+  color: #8e8e93;
+}
+#review-items .review-item-meta {
+  color: #8e8e93;
+  font-size: 11px;
+  line-height: 1.35;
+}
+#review-items .review-item-state {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f2f2f7;
+  color: #6e6e73;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#review-items .review-item-state.state-pending {
+  background: #fff3cd;
+  color: #7a5600;
+}
+#review-items .review-item-state.state-again {
+  background: #e8f0ff;
+  color: #1f4fa8;
+}
+#review-items .review-item-state.state-known {
+  background: #eaf6ea;
+  color: #256b2b;
+}
+#review-items .review-empty {
+  margin: 0;
+  padding: 26px 20px;
+  color: #8e8e93;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+#popup #review-add-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+#popup #review-add-row[hidden] {
+  display: none !important;
+}
+#popup #review-add-row #review-add {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid #d1d1d6;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1c1e;
+  font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#popup #review-add-row #review-add:active {
+  background: #f2f2f7;
+}
+#popup #review-add-row #review-add:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#popup #review-add-row #review-add-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #8e8e93;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#popup.recalling #review-add-row {
+  display: none !important;
+}
+
+#self-grade #grade-undo{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+#self-grade #grade-undo[hidden]{display:none}
+
+/* Python range variant block, shown after recall reveal only */
+#popup.range-mode #result{display:none!important}
+#popup.range-mode #practice-reveal{display:none!important}
+#range-variant{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#range-variant[hidden]{display:none}
+#range-variant .range-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#range-variant label{font-size:13px;color:var(--muted)}
+#range-variant select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:5px 8px;color:var(--fg)}
+#range-variant #range-next,#range-variant #range-reveal{border:1px solid var(--line);border-radius:999px;background:transparent;padding:6px 12px;font:inherit;font-size:13px;color:var(--fg)}
+#range-variant #range-question{margin:10px 0 8px;font-size:15px;font-weight:600}
+#range-variant #range-answer{margin:10px 0 0;white-space:pre-wrap;font-size:14px;line-height:1.6}
+#range-variant #range-question[hidden],#range-variant #range-answer[hidden],#range-variant #range-reveal[hidden],#range-variant #range-next[hidden]{display:none}
